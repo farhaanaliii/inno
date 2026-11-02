@@ -12,5 +12,5 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --group dev
       - run: uv run --group dev pytest
-      - run: uv run --group dev ruff check .
-      - run: uv run --group dev ruff format --check .
+      - run: uv run --group dev ruff check src tests
+      - run: uv run --group dev ruff format --check src tests

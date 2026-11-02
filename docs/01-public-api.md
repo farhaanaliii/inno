@@ -72,8 +72,8 @@ src/inno/
     emit.py            # .iss serializer (document -> text)
     compiler.py        # Compiler backend, BuildResult, Diagnostic
     toolchain.py       # bundled toolchain discovery and version detection
+    importer.py        # approximate .iss -> Installer import
     errors.py          # exception hierarchy
-    validate.py        # offline validation without a compiler
     cli.py             # `inno build|validate|inspect|version`
 ```
 

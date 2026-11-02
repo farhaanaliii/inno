@@ -1,14 +1,12 @@
 # Worked Example: ViDownloader (validated against the real script)
 
-The real `installer.iss.template` for ViDownloader, mapped line-for-line to the
-proposed API. Every construct below appears in the actual script — this is what
-v0.1.0 must generate byte-faithfully.
+The real `installer.iss.template` for ViDownloader, mapped line-for-line to
+the implemented API. Every construct below appears in the actual script.
 
 ```python
-from pathlib import Path
 from inno import (
-    Installer, App, Setup, Language, Task, File, Icon, RunEntry,
-    Define, ispp, previous_version_check,
+    App, Compression, Define, File, Icon, Installer, Language, RunEntry,
+    Setup, Task, WizardStyle, ispp, previous_version_check,
 )
 
 installer = Installer(
@@ -20,8 +18,12 @@ installer = Installer(
         website="https://ftoolz.org",
     ),
     setup=Setup(
-        # AppId={{...}} — the emitter escapes a literal { as {{
-        default_dir_name=ispp.inline("MyAppPublisher", prefix=r"{autopf}\\")
+        app_name=ispp.inline("MyAppName"),
+        app_version=ispp.inline("MyAppVersion"),
+        # Literal braces are written doubled, exactly as Inno expects —
+        # the emitter passes strings through verbatim.
+        app_id="{{8F7A9C3D-5E4B-4A2C-9F1D-3B8E6C4A7D9F}",
+        default_dir_name=ispp.inline("MyAppPublisher", prefix="{autopf}\\")
             + "\\" + ispp.inline("MyAppName"),
         disable_dir_page=True,
         disable_program_group_page=True,
@@ -30,26 +32,27 @@ installer = Installer(
         output_dir="build",
         output_base_filename="ViDownloader-v2.28.0-Setup",
         setup_icon_file=r"resources\icon.ico",
-        compression="lzma2/max",
+        compression=Compression.LZMA2_MAX,
         solid_compression=True,
-        wizard_style="modern",
+        wizard_style=WizardStyle.MODERN,
         uninstall_display_icon=r"{app}\{#MyAppExeName}",
         architectures_install_in_64bit_mode="x64compatible",
     ),
 )
 
-installer.defines.add(Define("MyAppName", "ViDownloader"))
-installer.defines.add(Define("MyAppVersion", "2.28.0"))
-installer.defines.add(Define("MyAppPublisher", "FTools"))
-installer.defines.add(Define("MyAppURL", "https://ftoolz.org"))
-installer.defines.add(Define("MyAppExeName", "ViDownloader.exe"))
+installer.defines.add(Define(name="MyAppName", value="ViDownloader"))
+installer.defines.add(Define(name="MyAppVersion", value="2.28.0"))
+installer.defines.add(Define(name="MyAppPublisher", value="FTools"))
+installer.defines.add(Define(name="MyAppURL", value="https://ftoolz.org"))
+installer.defines.add(Define(name="MyAppExeName", value="ViDownloader.exe"))
 # ISPP expression defines — emitted raw, not quoted:
-installer.defines.add(Define("MyAppAssocName", ispp.expr('MyAppName + " File"')))
-installer.defines.add(Define("MyAppAssocExt", ".vdl"))
-installer.defines.add(Define("MyAppAssocKey",
-    ispp.expr('StringChange(MyAppAssocName, " ", "") + MyAppAssocExt')))
+installer.defines.add(Define(name="MyAppAssocName",
+                             value=ispp.expr('MyAppName + " File"')))
+installer.defines.add(Define(name="MyAppAssocExt", value=".vdl"))
+installer.defines.add(Define(name="MyAppAssocKey",
+    value=ispp.expr('StringChange(MyAppAssocName, " ", "") + MyAppAssocExt')))
 
-installer.languages.add(Language("english", "compiler:Default.isl"))
+installer.languages.add(Language(name="english", messages_file="compiler:Default.isl"))
 
 installer.tasks.add(Task(
     name="desktopicon",
@@ -66,12 +69,12 @@ installer.tasks.add(Task(
 ))
 
 installer.files.add(File(
-    source=Path("build/main.dist/ViDownloader.exe"),
+    source="build\\main.dist\\ViDownloader.exe",
     dest_dir="{app}",
     flags=["ignoreversion"],
 ))
 installer.files.add(File(
-    source=Path("build/main.dist/*"),
+    source="build\\main.dist\\*",
     dest_dir="{app}",
     flags=["ignoreversion", "recursesubdirs", "createallsubdirs"],
 ))
@@ -87,10 +90,10 @@ installer.icons.add(Icon(
 ))
 
 # Commented-out directives ride along as raw setup lines:
-installer.raw_setup_lines.add(
+installer.raw_setup_lines.append(
     "; Uncomment the following line to run in non administrative install mode "
     "(install for current user only.)")
-installer.raw_setup_lines.add(";PrivilegesRequired=lowest")
+installer.raw_setup_lines.append(";PrivilegesRequired=lowest")
 
 installer.run.add(RunEntry(
     filename="powershell.exe",
@@ -111,9 +114,7 @@ installer.run.add(RunEntry(
 ))
 
 installer.code.add_unit(previous_version_check(
-    uninstall_key_query=ispp.expr(
-        '\'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\\' '
-        '+ SetupSetting("AppId") + \'_is1\''),
+    app_id="{8F7A9C3D-5E4B-4A2C-9F1D-3B8E6C4A7D9F}",
     prompt="A previous version of {#MyAppName} is installed. "
            "Do you want to uninstall it first?",
     uninstall_params="/SILENT",
@@ -130,8 +131,9 @@ assert result.success
   string literal — `Define` takes either a Python value (emitted quoted) or
   `ispp.expr(...)` (emitted raw). Without this, the assoc block is
   unrepresentable.
-- **Literal-brace escaping.** `AppId={{8F7A...}` — the emitter escapes a literal
-  `{` as `{{` and never touches `{#...}` / `{app}` / `{cm:...}` forms.
+- **Literal braces are the user's syntax.** `AppId={{8F7A...}` — you write Inno
+  syntax exactly as Inno expects it; the emitter never touches braces, so
+  `{#...}`, `{app}`, and `{cm:...}` pass through byte-identical.
 - **Opaque strings.** `{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}`
   must pass through byte-identical; the emitter does no brace processing inside
   plain strings.
@@ -140,8 +142,6 @@ assert result.success
 - **Prompting uninstaller.** The real `InitializeSetup` asks via `MsgBox`
   (MB_YESNO/IDYES) and runs the old uninstaller with `/SILENT`,
   `ewWaitUntilTerminated`. The `previous_version_check` generator takes
-  `prompt=` and `uninstall_params=` for exactly this shape.
-- **`SetupSetting("AppId")`** inside `[Code]` — ISPP evaluation at compile time;
-  raw Pascal carries it, no special casing.
+  `app_id=`, `prompt=`, and `uninstall_params=` for exactly this shape.
 - **Unused defines are fine.** The assoc defines aren't referenced elsewhere in
   the script; the model keeps what it's given without pruning.
