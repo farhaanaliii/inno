@@ -54,6 +54,18 @@ conditions:
 Before the first toolchain release, `license.txt` is re-verified against a real
 Inno Setup 7 install (the issrc tree still carries 6.x-era copyright dates).
 
+## Discovery
+
+`Toolchain.discover()` looks in exactly one place: the bundled toolchain
+wheels (`inno-toolchain-win-amd64`, `inno-toolchain-win32`), found through
+`importlib.resources`. It never sniffs `PATH`, the registry, or well-known
+install directories — the SDK brings its own toolchain, no matter what.
+
+The only way to use a different `ISCC.exe` (for example under Wine on Linux)
+is to say so explicitly: `Toolchain(iscc_path=...)` in Python, or
+`--iscc-path` on the CLI. An explicit path also probes `iscc --version` once,
+so `--messages-jsonl` support is still detected correctly.
+
 ## Versioning
 
 Toolchain wheels track upstream Inno Setup releases independently of the driver:

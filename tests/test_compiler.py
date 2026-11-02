@@ -147,11 +147,31 @@ def test_toolchain_version_tuple():
     assert not Toolchain(iscc_path=Path("x"), version="6.0", edition="t").supports_jsonl
 
 
-def test_discover_fails_cleanly_without_toolchain(monkeypatch):
-    monkeypatch.delenv("INNO_SETUP_DIR", raising=False)
-    monkeypatch.setattr("shutil.which", lambda *a, **k: None)
+def test_discover_fails_cleanly_without_bundled_toolchain():
+    with pytest.raises(ToolchainNotFoundError) as exc_info:
+        Toolchain.discover()
+    assert "pip install inno-toolchain-win-amd64" in str(exc_info.value)
+
+
+def test_discover_does_not_sniff_the_system(monkeypatch, tmp_path):
+    fake_iscc = tmp_path / "ISCC.exe"
+    fake_iscc.write_bytes(b"fake")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("INNO_SETUP_DIR", str(tmp_path))
     with pytest.raises(ToolchainNotFoundError):
         Toolchain.discover()
+
+
+def test_explicit_toolchain_accepts_a_path():
+    toolchain = Toolchain(iscc_path=Path("/nonexistent/ISCC.exe"), version="7.1.1")
+    assert toolchain.edition == "explicit"
+    assert toolchain.supports_jsonl
+
+
+def test_explicit_toolchain_probes_version_gracefully():
+    toolchain = Toolchain(iscc_path=Path("/nonexistent/ISCC.exe"))
+    assert toolchain.version == "unknown"
+    assert not toolchain.supports_jsonl
 
 
 def test_diagnostic_is_frozen():

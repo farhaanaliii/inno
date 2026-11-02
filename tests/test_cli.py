@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 import inno
 from inno import cli
+from inno.compiler import BuildResult
 
 
 def test_public_surface():
@@ -34,7 +37,7 @@ def test_cli_validate_structure(tmp_path, capsys, monkeypatch):
     from inno.errors import ToolchainNotFoundError
 
     class NoCompiler:
-        def __init__(self):
+        def __init__(self, toolchain=None):
             raise ToolchainNotFoundError("nope")
 
     script = tmp_path / "x.iss"
@@ -59,3 +62,28 @@ def test_cli_build_missing_file():
 
 def test_cli_build_bad_define():
     assert cli.main(["build", "nope.iss", "-d", "NoEquals"]) == 2
+
+
+def test_cli_build_iscc_path_override(tmp_path, monkeypatch):
+    from inno.toolchain import Toolchain
+
+    seen = {}
+
+    class FakeCompiler:
+        def __init__(self, toolchain=None):
+            seen["toolchain"] = toolchain
+
+        def compile(self, *args, **kwargs):
+            return BuildResult(success=True, output_path=None, duration=timedelta(0))
+
+    script = tmp_path / "x.iss"
+    script.write_text(
+        '[Setup]\nAppName=X\nAppVersion=1.0\n[Files]\nSource: "a.exe"; DestDir: "{app}"\n',
+        encoding="utf-8",
+    )
+    iscc = tmp_path / "ISCC.exe"
+    iscc.write_bytes(b"fake")
+    monkeypatch.setattr(cli, "Compiler", FakeCompiler)
+    assert cli.main(["build", str(script), "--iscc-path", str(iscc)]) == 0
+    assert isinstance(seen["toolchain"], Toolchain)
+    assert seen["toolchain"].iscc_path == iscc

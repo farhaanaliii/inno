@@ -45,7 +45,8 @@ def _cmd_build(args: argparse.Namespace) -> int:
         print("error: at most one --sign-tool is supported", file=sys.stderr)
         return 2
     sign_tool = next(iter(sign_tools.items()), None)
-    compiler = Compiler()
+    toolchain = Toolchain(iscc_path=Path(args.iscc_path)) if args.iscc_path else None
+    compiler = Compiler(toolchain=toolchain)
     if script.suffix.lower() == ".py":
         installer = _load_installer(script)
         result = compiler.compile(
@@ -95,7 +96,8 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         f"{len(installer.tasks)} task(s), {len(installer.run)} run entries."
     )
     try:
-        compiler = Compiler()
+        toolchain = Toolchain(iscc_path=Path(args.iscc_path)) if args.iscc_path else None
+        compiler = Compiler(toolchain=toolchain)
     except InnoError as exc:
         print(f"Preprocessor check skipped: {exc}")
         return 0
@@ -168,10 +170,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     build.add_argument("--no-compression", action="store_true")
     build.add_argument("--no-signing", action="store_true")
+    build.add_argument(
+        "--iscc-path", default=None, help="Use this ISCC.exe instead of the bundled toolchain"
+    )
     build.set_defaults(func=_cmd_build)
 
     validate = sub.add_parser("validate", help="Validate a .iss script")
     validate.add_argument("script")
+    validate.add_argument(
+        "--iscc-path", default=None, help="Use this ISCC.exe instead of the bundled toolchain"
+    )
     validate.set_defaults(func=_cmd_validate)
 
     inspect = sub.add_parser("inspect", help="Summarize a .iss script")
