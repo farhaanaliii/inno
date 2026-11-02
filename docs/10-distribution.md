@@ -31,6 +31,9 @@ file defining an `installer` object — one command for both authoring styles.
 
 - GitHub Actions: `windows-latest` for the real compile gate; Linux + Wine job
   for the recipe; docs-tests job extracting examples from `docs/`.
+- This repo (Forgejo): `.forgejo/workflows/ci.yml` runs pytest + ruff on every
+  push and pull request; `.forgejo/workflows/release.yml` builds the wheels and
+  publishes to PyPI on tag push (`v*`, needs a `PYPI_API_TOKEN` secret).
 - A first-party GitHub Action (`inno-setup-action`) is a v0.2 candidate,
   modeled on Minionguyjpro/Inno-Setup-Action's download-install-run logic but
   installing from PyPI instead of jrsoftware.org.
