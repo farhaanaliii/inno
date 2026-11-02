@@ -21,6 +21,12 @@ classifiers = [
 ]
 dependencies = []
 
+[project.scripts]
+inno = "inno.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
 [project.urls]
 Homepage = "https://git.ftoolz.org/muse-agent/inno"
 Repository = "https://git.ftoolz.org/muse-agent/inno"
