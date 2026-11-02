@@ -1,11 +1,9 @@
 # Public API
 
-## Naming (proposal)
+## Naming (decided)
 
-- **PyPI distribution:** `inno-setup` (proposed; availability to be checked —
-  see `12-open-questions.md`).
-- **Import name:** `inno`. Short, matches `from inno import Installer`, and
-  avoids the stutter of `inno_setup`.
+- **PyPI distribution:** `inno` (verified available).
+- **Import name:** `inno`.
 - **Toolchain wheels:** `inno-toolchain-win32` and `inno-toolchain-win-amd64`
   (`py3-none-win32` / `py3-none-win_amd64` tags), following the imageio-ffmpeg
   pattern of pure-Python tag plus platform tag for binary payloads.

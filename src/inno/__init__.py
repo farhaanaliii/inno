@@ -5,4 +5,4 @@ docs/DESIGN.md before implementation begins. This package currently exposes
 only its version; the public API lands with the first implementation milestone.
 """
 
-__version__ = "0.0.0"
+__version__ = "0.1.0"
