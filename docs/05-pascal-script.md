@@ -47,9 +47,12 @@ Pascal signatures, for reference and for snippet generation. Registering a
 second `InitializeSetup` raises: one definition per event per installer, merged
 explicitly by the author if needed.
 
-## Generation DSLs (small, honest)
+## Generation DSLs (decided: minimal)
 
-For common patterns, the SDK ships generators that produce Pascal *text*:
+Raw Pascal is the primary interface — decided against building a broad DSL set.
+The SDK ships only the small generators the reference scripts prove necessary,
+each producing Pascal *text*, documented as such, and fully replaceable by
+`add_pascal()`:
 
 - `previous_version_check(app_id, uninstall_key)` — `InitializeSetup` that
   detects a previous install via the registry and optionally runs its

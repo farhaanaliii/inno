@@ -15,6 +15,10 @@ installer.defines.add(Define("MyAppVersion", "2.28.0", public=True))
   line (`/dName=value`); the compiler backend passes public defines through.
 - Values are quoted and escaped for ISPP string syntax. Non-string values
   (`int`, bool) map to ISPP literals.
+- **Expression defines.** Some defines are ISPP expressions, not literals
+  (`#define MyAppAssocName MyAppName + " File"`). For those, the value is
+  `ispp.expr(...)` and the emitter writes it raw, unquoted:
+  `Define("MyAppAssocName", ispp.expr('MyAppName + " File"'))`.
 - `#undef`, `#dim`, and `#include` are modeled as `Undef`, `Dim`, and `Include`
   entries in the same collection, emitted in order.
 
