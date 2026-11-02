@@ -17,6 +17,9 @@ Three PyPI distributions:
   7 edition tree.
 - **`inno-toolchain-win32`** (`py3-none-win32`) — the 32-bit edition tree.
 
+Both editions ship (decided) — the 32-bit edition still matters for x86 hosts
+and `SetupArchitecture` edge cases.
+
 Compiler bitness does not determine output installer bitness: either edition
 builds 32-bit or 64-bit installers (`SetupArchitecture=x64` selects the 64-bit
 stub). The default install pulls the edition matching the host.
