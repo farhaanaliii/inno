@@ -1,0 +1,80 @@
+; Inno Setup Script for ViDownloader
+; Auto-generated from installer.iss.template
+; DO NOT EDIT installer.iss directly - edit this template instead
+
+#define MyAppName "ViDownloader"
+#define MyAppVersion "2.28.0"
+#define MyAppPublisher "FTools"
+#define MyAppURL "https://ftoolz.org"
+#define MyAppExeName "ViDownloader.exe"
+#define MyAppAssocName MyAppName + " File"
+#define MyAppAssocExt ".vdl"
+#define MyAppAssocKey StringChange(MyAppAssocName, " ", "") + MyAppAssocExt
+
+[Setup]
+; NOTE: The value of AppId uniquely identifies this application. Do not use the same AppId value in installers for other applications.
+AppId={{8F7A9C3D-5E4B-4A2C-9F1D-3B8E6C4A7D9F}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppURL}
+AppSupportURL={#MyAppURL}
+AppUpdatesURL={#MyAppURL}
+DefaultDirName={autopf}\{#MyAppPublisher}\{#MyAppName}
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+SourceDir=..
+LicenseFile=LICENSE
+; Uncomment the following line to run in non administrative install mode (install for current user only.)
+;PrivilegesRequired=lowest
+OutputDir=build
+OutputBaseFilename=ViDownloader-v2.28.0-Setup
+SetupIconFile=resources\icon.ico
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+UninstallDisplayIcon={app}\{#MyAppExeName}
+ArchitecturesInstallIn64BitMode=x64compatible
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "defenderexclusion"; Description: "Add installation folder to Windows Defender exclusions (recommended to prevent false positives)"; GroupDescription: "Security:"; Flags: unchecked
+
+[Files]
+Source: "build\main.dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\main.dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; NOTE: Don't use "Flags: ignoreversion" on any shared system files
+
+[Icons]
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+; Add Windows Defender exclusion if user selected the option
+Filename: "powershell.exe"; Parameters: "-ExecutionPolicy Bypass -NoProfile -Command ""Add-MpPreference -ExclusionPath '{app}' -ErrorAction SilentlyContinue"""; StatusMsg: "Adding Windows Defender exclusion..."; Flags: runhidden; Tasks: defenderexclusion
+; Launch application after installation
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall
+
+[Code]
+function InitializeSetup(): Boolean;
+var
+  ResultCode: Integer;
+  UninstallPath: String;
+begin
+  // Check if a previous version is installed
+  if RegQueryStringValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#SetupSetting("AppId")}_is1', 'UninstallString', UninstallPath) then
+  begin
+    // Ask user if they want to uninstall the previous version
+    if MsgBox('A previous version of {#MyAppName} is installed. Do you want to uninstall it first?', mbConfirmation, MB_YESNO) = IDYES then
+    begin
+      // Run the uninstaller
+      Exec(RemoveQuotes(UninstallPath), '/SILENT', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    end;
+  end;
+  Result := True;
+end;
