@@ -1,3 +1,6 @@
+# Research digest (kept out of git by decision)
+docs/research/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

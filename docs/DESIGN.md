@@ -22,7 +22,6 @@ model, testing, and distribution.
 - `10-distribution.md` — wheels, CLI, CI, versioning
 - `11-vidownloader.md` — worked end-to-end example
 - `12-open-questions.md` — unresolved decisions, for discussion
-- `research/RESEARCH.md` — the Inno Setup 7 research digest this design stands on
 
 ## Status
 

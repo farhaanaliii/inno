@@ -76,7 +76,6 @@ delivery, compiler invocation, and diagnostics.
 | `10-distribution.md` | Wheels, CLI, CI, versioning |
 | `11-vidownloader.md` | Worked end-to-end example |
 | `12-open-questions.md` | Unresolved decisions for discussion |
-| `research/RESEARCH.md` | Evidence base: the Inno Setup 7 research digest |
 
 ## Status
 
