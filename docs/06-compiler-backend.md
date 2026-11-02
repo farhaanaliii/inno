@@ -69,15 +69,11 @@ failed. Diagnostics come from two sources, preferred in order:
 Warnings are never swallowed: they are `Diagnostic`s even when the build
 succeeds.
 
-## Async
+## Async (deferred)
 
-```python
-result = await compiler.compile_async(script="installer.iss", output_dir="dist/")
-```
-
-`compile_async` runs the same subprocess path on a worker thread
-(`asyncio.to_thread`). No separate implementation to drift out of sync, no
-callback machinery.
+v0.1 is sync-only — build scripts don't need an async API. If demand appears
+later, `compile_async` will run the same subprocess path via
+`asyncio.to_thread`, with no separate implementation to drift out of sync.
 
 ## Validation without compiling
 

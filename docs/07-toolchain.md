@@ -58,10 +58,11 @@ Inno Setup 7 install (the issrc tree still carries 6.x-era copyright dates).
 
 Toolchain wheels track upstream Inno Setup releases independently of the driver:
 `inno-toolchain-win-amd64` version `7.1.1` means Inno Setup 7.1.1, byte
-comparable to the official installer. The driver declares a compatible range
-and exposes `toolchain.version`; `Toolchain.discover()` reports exactly which
-Inno build is compiling. Whether the driver pins or ranges the toolchain is an
-open question (`12-open-questions.md`).
+comparable to the official installer. The driver **pins an exact toolchain
+version per release** (decided) — reproducible builds over flexible ranging.
+`toolchain.version` reports the pinned build; `Toolchain.discover()` refuses a
+mismatched toolchain with `ToolchainVersionError` instead of compiling
+subtly wrong.
 
 ## What is not bundled
 

@@ -26,7 +26,10 @@ just works.
 
 ## Linux / macOS: Wine
 
-There is no Linux/macOS-native ISCC — the compiler is a Delphi Win32/Win64 PE.
+Wine is a compatibility layer that runs Windows executables on Linux/macOS
+without a Windows license or VM. There is no Linux/macOS-native ISCC — the
+compiler is a Delphi Win32/Win64 PE — so Wine is what lets the Windows-only
+`ISCC.exe` run on a Linux CI machine.
 The supported off-Windows route is Wine, following the proven amake recipe:
 
 - Headless via Xvfb (Wine wants X11 libs even for the console compiler; the
