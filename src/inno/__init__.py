@@ -1,8 +1,119 @@
-"""inno — a comprehensive, cross-platform Python SDK for Inno Setup 7.
-
-The project is in its design phase: the architecture is being finalized in
-docs/DESIGN.md before implementation begins. This package currently exposes
-only its version; the public API lands with the first implementation milestone.
-"""
+from inno import defines as ispp
+from inno.app import App
+from inno.code import EVENT_FUNCTIONS, Code, CodeUnit, previous_version_check
+from inno.collections import (
+    Components,
+    DeleteEntries,
+    Dirs,
+    Files,
+    Icons,
+    IniEntries,
+    Languages,
+    Messages,
+    Registry,
+    RunEntries,
+    Tasks,
+    Types,
+)
+from inno.compiler import BuildResult, Compiler, Diagnostic
+from inno.defines import Define, Defines, Include, RawDirective, RawIspp, Undef
+from inno.document import Installer
+from inno.enums import (
+    Compression,
+    DeleteType,
+    Privileges,
+    RegistryRoot,
+    RegistryValueType,
+    SetupArchitecture,
+    Severity,
+    WizardStyle,
+)
+from inno.errors import (
+    CompileError,
+    InnoError,
+    IssValidationError,
+    PreprocessError,
+    SignError,
+    ToolchainNotFoundError,
+    ToolchainVersionError,
+)
+from inno.importer import import_iss
+from inno.sections import (
+    Component,
+    DeleteEntry,
+    Dir,
+    File,
+    Icon,
+    IniEntry,
+    Language,
+    Message,
+    RegistryValue,
+    RunEntry,
+    Task,
+    Type,
+)
+from inno.setup import Setup
+from inno.toolchain import Toolchain
 
 __version__ = "0.1.0"
+
+__all__ = [
+    "EVENT_FUNCTIONS",
+    "App",
+    "BuildResult",
+    "Code",
+    "CodeUnit",
+    "CompileError",
+    "Compiler",
+    "Component",
+    "Components",
+    "Compression",
+    "Define",
+    "Defines",
+    "DeleteEntries",
+    "DeleteEntry",
+    "DeleteType",
+    "Diagnostic",
+    "Dir",
+    "Dirs",
+    "File",
+    "Files",
+    "Icon",
+    "Icons",
+    "Include",
+    "IniEntries",
+    "IniEntry",
+    "InnoError",
+    "Installer",
+    "IssValidationError",
+    "Language",
+    "Languages",
+    "Message",
+    "Messages",
+    "PreprocessError",
+    "Privileges",
+    "RawDirective",
+    "RawIspp",
+    "Registry",
+    "RegistryRoot",
+    "RegistryValue",
+    "RegistryValueType",
+    "RunEntries",
+    "RunEntry",
+    "Setup",
+    "SetupArchitecture",
+    "Severity",
+    "SignError",
+    "Task",
+    "Tasks",
+    "Toolchain",
+    "ToolchainNotFoundError",
+    "ToolchainVersionError",
+    "Type",
+    "Types",
+    "Undef",
+    "WizardStyle",
+    "import_iss",
+    "ispp",
+    "previous_version_check",
+]
