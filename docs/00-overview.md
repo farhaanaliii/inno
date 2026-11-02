@@ -76,6 +76,7 @@ delivery, compiler invocation, and diagnostics.
 | `10-distribution.md` | Wheels, CLI, CI, versioning |
 | `11-vidownloader.md` | Worked end-to-end example |
 | `12-open-questions.md` | Unresolved decisions for discussion |
+| `13-iss-import.md` | Approximate `.iss` import in v0.1 |
 
 ## Status
 

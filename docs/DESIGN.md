@@ -22,6 +22,7 @@ model, testing, and distribution.
 - `10-distribution.md` — wheels, CLI, CI, versioning
 - `11-vidownloader.md` — worked end-to-end example
 - `12-open-questions.md` — unresolved decisions, for discussion
+- `13-iss-import.md` — approximate `.iss` import in v0.1
 
 ## Status
 
