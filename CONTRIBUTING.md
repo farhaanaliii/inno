@@ -1,11 +1,9 @@
 # Contributing to inno
 
-## Design first
+## Design
 
-This project finalizes its architecture in `docs/DESIGN.md` before implementation.
-Major design decisions are discussed and approved before code lands. If you want to
-change the public API or module structure, start with the design document, not a
-pull request.
+The architecture lives in `docs/DESIGN.md`. If you want to change the public
+API or module structure, discuss it against the design document first.
 
 ## Development setup
 

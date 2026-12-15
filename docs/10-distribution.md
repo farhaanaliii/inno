@@ -2,6 +2,11 @@
 
 ## Wheels
 
+Status: not published yet. The package is not on PyPI and no toolchain
+wheels exist. The release workflow builds the driver sdist/wheel and attaches
+them to a GitHub release; PyPI publishing starts only after the package name
+and toolchain story are settled.
+
 - Driver `inno-setup`: `py3-none-any`, hatchling, stdlib-only.
 - Toolchain wheels: `inno-toolchain-win32` (`py3-none-win32`) and
   `inno-toolchain-win-amd64` (`py3-none-win_amd64`), built with the
@@ -29,12 +34,15 @@ file defining an `installer` object — one command for both authoring styles.
 
 ## CI / build systems
 
-- `.github/workflows/ci.yml` runs pytest + ruff on every push and pull request.
-- `.github/workflows/release.yml` builds the wheels and publishes to PyPI on
-  tag push (`v*`, needs a `PYPI_API_TOKEN` secret).
-- `windows-latest` runs the real ISCC compile gate; a Linux + Wine job validates
-  the documented Wine recipe; a docs-tests job executes every code example in
-  `docs/` so they never rot.
+- `.github/workflows/ci.yml` runs pytest + ruff on main push and pull
+  requests, code paths only, on Ubuntu and Windows. Docs-only edits run nothing.
+- `.github/workflows/release.yml` builds the driver sdist/wheel on tag push
+  (`v*`) and attaches them plus checksums to a GitHub release, reusing an
+  existing release when the tag was created in the GitHub UI. It does not
+  publish to PyPI yet.
+- A real ISCC compile gate on `windows-latest` (downloading the official Inno
+  Setup release in CI, checksum-pinned) is still to add; it is the proof the
+  bundled-toolchain plan needs before any toolchain wheel ships.
 - A first-party GitHub Action (`inno-setup-action`) is a v0.2 candidate,
   modeled on Minionguyjpro/Inno-Setup-Action's download-install-run logic but
   installing from PyPI instead of jrsoftware.org.

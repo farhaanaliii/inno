@@ -1,7 +1,10 @@
 # Toolchain Bundling
 
-The SDK ships the real Inno Setup toolchain inside platform wheels. No manual
-download, no configuration, no silent runtime fetching.
+Status: planned, not built yet. No toolchain wheels exist and no Inno Setup
+binaries are in this repo. Today compiling needs an explicit `ISCC.exe` path.
+The design below is the bundling plan: the SDK would ship the real Inno Setup
+toolchain inside platform wheels, with no manual download, no configuration,
+and no silent runtime fetching.
 
 ## Distribution shape
 
