@@ -6,7 +6,7 @@ from inno.compiler import BuildResult
 
 
 def test_public_surface():
-    assert inno.__version__ == "0.1.0"
+    assert inno.__version__ == "0.1.0-beta.1"
     for name in inno.__all__:
         assert hasattr(inno, name), name
 
@@ -18,7 +18,7 @@ def test_ispp_namespace():
 def test_cli_version(capsys):
     assert cli.main(["version"]) == 0
     out = capsys.readouterr().out
-    assert "inno 0.1.0" in out
+    assert "inno 0.1.0-beta.1" in out
 
 
 def test_cli_inspect(tmp_path, capsys):

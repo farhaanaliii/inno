@@ -19,7 +19,8 @@ wheels/
 venv/
 .env
 
-# Installers / toolchain artifacts
+# Installers / toolchain artifacts: Inno Setup binaries are never committed;
+# a future toolchain wheel build fetches the official release and verifies its checksum.
 *.exe
 *.msi
 
@@ -46,4 +47,3 @@ Thumbs.db
 
 # uv
 .uv/
-uv.lock

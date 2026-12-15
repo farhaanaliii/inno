@@ -55,7 +55,7 @@ from inno.sections import (
 from inno.setup import Setup
 from inno.toolchain import Toolchain
 
-__version__ = "0.1.0"
+__version__ = "0.1.0-beta.1"
 
 __all__ = [
     "EVENT_FUNCTIONS",
