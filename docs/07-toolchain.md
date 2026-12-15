@@ -1,10 +1,12 @@
 # Toolchain Bundling
 
-Status: planned, not built yet. No toolchain wheels exist and no Inno Setup
-binaries are in this repo. Today compiling needs an explicit `ISCC.exe` path.
-The design below is the bundling plan: the SDK would ship the real Inno Setup
-toolchain inside platform wheels, with no manual download, no configuration,
-and no silent runtime fetching.
+Status: wheel builder implemented and tested, wheels not published yet. No
+Inno Setup binaries are in this repo. Today compiling needs an explicit
+`ISCC.exe` path or a locally built toolchain wheel installed by hand.
+`scripts/build_toolchain_wheels.py` downloads the pinned official Inno Setup
+7.1.1 x64 and x86 installers, verifies SHA-256, silently installs each edition
+on Windows, and packages the unmodified tree including `license.txt`. CI
+builds both wheels and compiles a real installer with both editions.
 
 ## Distribution shape
 
@@ -35,9 +37,11 @@ The full official tree, unmodified: `ISCC.exe`, `ISCmplr.dll`, `ISPP.dll`,
 `Default.isl`, `Languages/*.isl`, `ISSigTool.exe`, `ISPPBuiltins.iss`,
 `Examples/`, and **`license.txt`**.
 
-The build follows the imageio-ffmpeg trick: build one wheel with the binary
-injected via `importlib.resources`-addressable package data, then rename the
-platform tag per target and rewrite `RECORD`. The sdist strips binaries.
+The builder writes each wheel directly with the correct platform tag and
+`RECORD` hashes. Files live at the package root so
+`importlib.resources.files(package) / "ISCC.exe"` resolves them. The Compiler
+IDE, examples, and the Inno Setup uninstaller are omitted; included binaries
+are unmodified.
 
 ## Licensing compliance
 

@@ -2,10 +2,10 @@
 
 ## Wheels
 
-Status: not published yet. The package is not on PyPI and no toolchain
-wheels exist. The release workflow builds the driver sdist/wheel and attaches
-them to a GitHub release; PyPI publishing starts only after the package name
-and toolchain story are settled.
+Status: not published yet. The package is not on PyPI. The toolchain wheel
+builder is implemented; the release workflow builds the driver sdist/wheel
+plus both toolchain wheels on Windows and attaches them to a GitHub release.
+PyPI publishing starts only after the package name is settled.
 
 - Driver `inno-setup`: `py3-none-any`, hatchling, stdlib-only.
 - Toolchain wheels: `inno-toolchain-win32` (`py3-none-win32`) and
@@ -40,9 +40,10 @@ file defining an `installer` object — one command for both authoring styles.
   (`v*`) and attaches them plus checksums to a GitHub release, reusing an
   existing release when the tag was created in the GitHub UI. It does not
   publish to PyPI yet.
-- A real ISCC compile gate on `windows-latest` (downloading the official Inno
-  Setup release in CI, checksum-pinned) is still to add; it is the proof the
-  bundled-toolchain plan needs before any toolchain wheel ships.
+- CI has a real ISCC compile gate on `windows-latest`: it downloads both
+  pinned official Inno Setup editions, verifies checksums, builds both
+  toolchain wheels, installs the x64 wheel, discovers it through
+  `Toolchain.discover()`, and compiles a real installer with each edition.
 - A first-party GitHub Action (`inno-setup-action`) is a v0.2 candidate,
   modeled on Minionguyjpro/Inno-Setup-Action's download-install-run logic but
   installing from PyPI instead of jrsoftware.org.
