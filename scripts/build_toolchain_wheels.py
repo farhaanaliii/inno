@@ -53,7 +53,7 @@ EDITIONS = {
 }
 
 REQUIRED_FILES = ("ISCC.exe", "ISCmplr.dll", "license.txt")
-EXCLUDED_NAMES = {"compil32.exe"}
+EXCLUDED_NAMES = {"compil32.exe", "iside.exe"}
 EXCLUDED_PREFIXES = ("unins",)
 EXCLUDED_DIRS = {"examples"}
 

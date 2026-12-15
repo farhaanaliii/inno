@@ -85,6 +85,6 @@ subtly wrong.
 
 ## What is not bundled
 
-- The IDE (`Compil32.exe`) — optional; omitted unless a use case demands it.
+- The IDE (`ISIDE.exe`, formerly `Compil32.exe`) - optional; omitted unless a use case demands it.
 - Wine, signtool, certificates. Platform concerns stay on the platform side
   (see `08-cross-platform.md`).

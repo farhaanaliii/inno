@@ -19,7 +19,14 @@ def make_tree(root: Path) -> Path:
     tree = root / "tree"
     (tree / "Languages").mkdir(parents=True)
     (tree / "Examples").mkdir()
-    for name in ("ISCC.exe", "ISCmplr.dll", "license.txt", "Compil32.exe", "unins000.exe"):
+    for name in (
+        "ISCC.exe",
+        "ISCmplr.dll",
+        "license.txt",
+        "Compil32.exe",
+        "ISIDE.exe",
+        "unins000.exe",
+    ):
         (tree / name).write_bytes(name.encode())
     (tree / "Languages" / "German.isl").write_bytes(b"isl")
     (tree / "Examples" / "Example1.iss").write_bytes(b"iss")
@@ -39,6 +46,7 @@ def test_build_wheel_contains_toolchain_and_license(tmp_path: Path, key: str) ->
         assert f"{edition.package}/license.txt" in names
         assert f"{edition.package}/Languages/German.isl" in names
         assert not any("Compil32" in name for name in names)
+        assert not any("ISIDE" in name for name in names)
         assert not any("unins" in name for name in names)
         assert not any("Examples" in name for name in names)
         metadata = zf.read(
