@@ -14,7 +14,20 @@ permissions:
   contents: write
 
 jobs:
+  toolchain:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --group dev
+      - run: uv run python scripts/build_toolchain_wheels.py --edition both --out dist-toolchain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-wheels
+          path: dist-toolchain/*.whl
+
   release:
+    needs: toolchain
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +35,10 @@ jobs:
       - run: uv sync --frozen --group dev
       - run: uv run --group dev pytest
       - run: uv build
+      - uses: actions/download-artifact@v4
+        with:
+          name: toolchain-wheels
+          path: dist
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Publish GitHub release (idempotent)

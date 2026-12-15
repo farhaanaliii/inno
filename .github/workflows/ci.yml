@@ -6,6 +6,8 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - "scripts/**"
+      - "examples/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/ci.yml"
@@ -13,6 +15,8 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - "scripts/**"
+      - "examples/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/ci.yml"
@@ -34,5 +38,51 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --group dev
       - run: uv run --group dev pytest
-      - run: uv run --group dev ruff check src tests
-      - run: uv run --group dev ruff format --check src tests
+      - run: uv run --group dev ruff check src tests scripts examples
+      - run: uv run --group dev ruff format --check src tests scripts examples
+      - run: uv run python examples/basic_installer.py
+
+  toolchain:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --group dev
+      - name: Build both toolchain wheels from pinned official installers
+        run: uv run python scripts/build_toolchain_wheels.py --edition both --out dist-toolchain
+      - name: Install x64 toolchain wheel and discover it
+        shell: pwsh
+        run: |
+          $wheel = Get-ChildItem dist-toolchain/inno_toolchain_win_amd64-*.whl | Select-Object -First 1
+          uv pip install --python .venv/Scripts/python.exe $wheel.FullName
+          uv run python -c "from inno import Toolchain; t = Toolchain.discover(); print(t.edition, t.version, t.iscc_path); assert t.iscc_path.is_file()"
+      - name: Compile a real installer with both editions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/sample | Out-Null
+          Set-Content build/sample/hello.txt "hello"
+          @"
+          [Setup]
+          AppName=InnoToolchainSmoke
+          AppVersion=1.0.0
+          DefaultDirName={autopf}\InnoToolchainSmoke
+          OutputDir=Output
+          OutputBaseFilename=smoke-setup
+          SetupArchitecture=x64
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+
+          [Files]
+          Source: "hello.txt"; DestDir: "{app}"
+          "@ | Set-Content build/sample/smoke.iss
+          foreach ($edition in @("win_amd64", "win32")) {
+            $iscc = "build/toolchain/$edition/ISCC.exe"
+            & $iscc build/sample/smoke.iss
+            if ($LASTEXITCODE -ne 0) { throw "ISCC failed for $edition" }
+            if (-not (Test-Path build/sample/Output/smoke-setup.exe)) { throw "No installer from $edition" }
+            Remove-Item build/sample/Output/smoke-setup.exe
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-wheels
+          path: dist-toolchain/*.whl
